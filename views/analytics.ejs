@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    <%= (typeof user !== 'undefined' && user) ? user.login + ' — Analytics' : 'Analytics' %> · GitHub Analyzer
+  </title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Analytics Stylesheet -->
+  <link rel="stylesheet" href="/css/analytics.css" />
+</head>
+<body>
+
+  <!-- ── Background Layers ─────────────────────────────────────── -->
+  <div class="grid-bg"></div>
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- ════════════════════════════════════════════════════════════
+       NAVBAR
+  ════════════════════════════════════════════════════════════ -->
+  <nav>
+    <a href="/" class="nav-brand">
+      <div class="dot"></div>
+      GitHub Analyzer
+    </a>
+    <ul class="nav-tabs">
+      <li>
+        <a href="/profile/<%= (typeof user !== 'undefined' && user) ? user.login : '' %>" data-tab="profile">
+          Profile
+        </a>
+      </li>
+      <li>
+        <a href="/repos/<%= (typeof user !== 'undefined' && user) ? user.login : '' %>" data-tab="repos">
+          Repositories
+        </a>
+      </li>
+      <li>
+        <a href="/analytics/<%= (typeof user !== 'undefined' && user) ? user.login : '' %>" data-tab="analytics" class="active">Analytics</a>
+      </li>
+      <li>
+        <a href="/lang/<%= user ? user.login : '' %>" data-tab="languages">Languages</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- ════════════════════════════════════════════════════════════
+       MAIN PAGE
+  ════════════════════════════════════════════════════════════ -->
+  <main class="page">
+
+    <%
+      /* ── Defensive checks: ensure every variable has a safe default ── */
+      const _totalStars      = typeof totalStars      !== 'undefined' ? totalStars      : 0;
+      const _totalForks      = typeof totalForks      !== 'undefined' ? totalForks      : 0;
+      const _totalRepos      = typeof totalRepos      !== 'undefined' ? totalRepos      : 0;
+      const _mostUsedLang    = typeof mostUsedLanguage!== 'undefined' ? mostUsedLanguage: 'N/A';
+      const _topRepo         = typeof topRepo         !== 'undefined' ? topRepo         : null;
+      const _repoNames       = typeof repoNames       !== 'undefined' ? repoNames       : [];
+      const _repoStars       = typeof repoStars       !== 'undefined' ? repoStars       : [];
+      const _repoForks       = typeof repoForks       !== 'undefined' ? repoForks       : [];
+      const _timelineLabels  = typeof timelineLabels  !== 'undefined' ? timelineLabels  : [];
+      const _timelineCounts  = typeof timelineCounts  !== 'undefined' ? timelineCounts  : [];
+      const _languageMap     = typeof languageMap     !== 'undefined' ? languageMap     : {};
+      const _hasData         = _totalRepos > 0;
+    %>
+
+    <!-- ── PAGE HEADER ──────────────────────────────────────────── -->
+    <header class="page-header">
+      <div class="header-eyebrow">
+        <% if (typeof user !== 'undefined' && user) { %>@<%= user.login %> ·<% } %>
+        Dashboard
+      </div>
+      <h1>
+        GitHub Analytics
+        <span>Dashboard</span>
+      </h1>
+      <p>
+        Insights into repository performance, popularity, and
+        development activity across all public repositories.
+      </p>
+    </header>
+
+    <% if (!_hasData) { %>
+
+      <!-- ── EMPTY STATE ──────────────────────────────────────────── -->
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none"
+               stroke="#8b5cf6" stroke-width="1.6"
+               stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6"  y1="20" x2="6"  y2="14"/>
+          </svg>
+        </div>
+        <h3>No analytics data available</h3>
+        <p>No analytics data available for this user. Search a username with public repositories to see insights.</p>
+      </div>
+
+    <% } else { %>
+
+    <!-- ════════════════════════════════════════════════════════════
+         STATISTICS CARDS
+    ════════════════════════════════════════════════════════════ -->
+    <section class="section-wrap">
+      <div class="section-head">
+        <h2>Key Metrics</h2>
+        <div class="badge">Overview</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="stats-grid">
+
+        <!-- Total Stars -->
+        <div class="stat-card c-amber">
+          <div class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="#fbbf24" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+          </div>
+          <div class="stat-num" data-count="<%= _totalStars %>">0</div>
+          <div class="stat-label">Total Stars</div>
+          <div class="stat-delta">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>
+            Across all repos
+          </div>
+        </div>
+
+        <!-- Total Forks -->
+        <div class="stat-card c-cyan">
+          <div class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="#22d3ee" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <line x1="6" y1="3" x2="6" y2="15"/>
+              <circle cx="18" cy="6"  r="3"/>
+              <circle cx="6"  cy="18" r="3"/>
+              <circle cx="6"  cy="6"  r="3"/>
+              <path d="M18 9a9 9 0 0 1-9 9"/>
+            </svg>
+          </div>
+          <div class="stat-num" data-count="<%= _totalForks %>">0</div>
+          <div class="stat-label">Total Forks</div>
+          <div class="stat-delta">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>
+            Community copies
+          </div>
+        </div>
+
+        <!-- Total Repos -->
+        <div class="stat-card c-purple">
+          <div class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="#a78bfa" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <div class="stat-num" data-count="<%= _totalRepos %>">0</div>
+          <div class="stat-label">Public Repos</div>
+          <div class="stat-delta">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>
+            Open source
+          </div>
+        </div>
+
+        <!-- Most Used Language -->
+        <div class="stat-card c-green">
+          <div class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="#34d399" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"/>
+              <polyline points="8 6 2 12 8 18"/>
+            </svg>
+          </div>
+          <div class="stat-num lang-val"><%= _mostUsedLang %></div>
+          <div class="stat-label">Most Used Language</div>
+          <div class="stat-delta">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>
+            Primary stack
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════
+         TOP REPOSITORY
+    ════════════════════════════════════════════════════════════ -->
+    <% if (_topRepo) { %>
+    <section class="section-wrap">
+      <div class="section-head">
+        <h2>Top Repository</h2>
+        <div class="badge">⭐ Most Starred</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="top-repo-card">
+        <div class="top-repo-inner">
+          <div>
+            <div class="top-repo-badge">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Top Performer
+            </div>
+            <h2 class="top-repo-name"><%= _topRepo.name %></h2>
+            <p class="top-repo-desc">
+              <%= _topRepo.description || 'No description provided for this repository.' %>
+            </p>
+            <div class="top-repo-meta">
+              <% if (_topRepo.language) { %>
+              <span class="top-meta-chip">
+                <span class="lang-dot" data-lang="<%= _topRepo.language %>"></span>
+                <%= _topRepo.language %>
+              </span>
+              <% } %>
+              <span class="top-meta-chip">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                <%= (_topRepo.stargazers_count || _topRepo.stars || 0).toLocaleString() %> Stars
+              </span>
+              <span class="top-meta-chip">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="6" y1="3" x2="6" y2="15"/>
+                  <circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="6" cy="6" r="3"/>
+                  <path d="M18 9a9 9 0 0 1-9 9"/>
+                </svg>
+                <%= (_topRepo.forks_count || _topRepo.forks || 0).toLocaleString() %> Forks
+              </span>
+            </div>
+          </div>
+          <a
+            class="top-repo-cta"
+            href="<%= _topRepo.html_url || _topRepo.url || '#' %>"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577
+                0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756
+                -1.333-1.756-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236
+                1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332
+                -5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0
+                1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405
+                2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91
+                1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015
+                2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12
+                c0-6.63-5.37-12-12-12"/>
+            </svg>
+            Open on GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+    <% } %>
+
+    <!-- ════════════════════════════════════════════════════════════
+         CHART VISUALIZATIONS
+    ════════════════════════════════════════════════════════════ -->
+    <section class="section-wrap">
+      <div class="section-head">
+        <h2>Visual Analytics</h2>
+        <div class="badge">Charts</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="charts-grid">
+
+        <!-- ── Chart 1: Stars vs Forks bar (wide) ─────────────── -->
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Stars vs Forks</div>
+              <div class="chart-subtitle">Top <%= Math.min(_repoNames.length, 15) %> repositories by popularity</div>
+            </div>
+            <span class="chart-pill">Bar Chart</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas
+              id="chart-stars-forks"
+              height="200"
+              data-names='<%- JSON.stringify(_repoNames.slice(0,15)) %>'
+              data-stars='<%- JSON.stringify(_repoStars.slice(0,15)) %>'
+              data-forks='<%- JSON.stringify(_repoForks.slice(0,15)) %>'
+            ></canvas>
+          </div>
+        </div>
+
+        <!-- ── Chart 2: Repo Creation Timeline ────────────────── -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Repository Activity</div>
+              <div class="chart-subtitle">Repos created over time</div>
+            </div>
+            <span class="chart-pill">Line Chart</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas
+              id="chart-timeline"
+              height="240"
+              data-labels='<%- JSON.stringify(_timelineLabels) %>'
+              data-counts='<%- JSON.stringify(_timelineCounts) %>'
+            ></canvas>
+          </div>
+        </div>
+
+        <!-- ── Chart 3: Language Donut ─────────────────────────── -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Language Usage</div>
+              <div class="chart-subtitle">Distribution across repositories</div>
+            </div>
+            <span class="chart-pill">Donut Chart</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="donut-wrap">
+              <canvas
+                id="chart-languages"
+                height="260"
+                data-langs='<%- JSON.stringify(_languageMap) %>'
+              ></canvas>
+              <div class="donut-center">
+                <div class="donut-center-num"><%= Object.keys(_languageMap).length %></div>
+                <div class="donut-center-label">Languages</div>
+              </div>
+            </div>
+            <div class="donut-legend" id="lang-legend">
+              <!-- populated by analytics.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Chart 4: Stars/Forks Bubble ────────────────────── -->
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Stars vs Forks Scatter</div>
+              <div class="chart-subtitle">Bubble size reflects star count; explore repo clusters</div>
+            </div>
+            <span class="chart-pill">Bubble Chart</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas
+              id="chart-bubble"
+              height="240"
+              data-names='<%- JSON.stringify(_repoNames) %>'
+              data-stars='<%- JSON.stringify(_repoStars) %>'
+              data-forks='<%- JSON.stringify(_repoForks) %>'
+            ></canvas>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <% } /* end hasData */ %>
+
+    <!-- ── FOOTER ───────────────────────────────────────────────── -->
+    <footer class="page-footer">
+      <div>
+        <div class="footer-brand">GitHub Analyzer</div>
+        <div class="footer-copy">
+          © <%= new Date().getFullYear() %> GitHub Profile Analyzer
+        </div>
+      </div>
+      <a class="back-btn" href="/">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to Home
+      </a>
+    </footer>
+
+  </main>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <!-- Analytics JS -->
+  <script src="/js/analytics.js"></script>
+
+</body>
+</html>

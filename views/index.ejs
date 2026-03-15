@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Profile Analyzer</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <!-- ── Ambient Background ───────────────────────────────────── -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- ── NAVBAR ──────────────────────────────────────────────── -->
+  <nav>
+    <div class="nav-brand">
+      <div class="dot"></div>
+      GitHub Profile Analyzer
+    </div>
+    <ul class="nav-links">
+      <li><a href="#hero" class="active">Home</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- ── HERO ────────────────────────────────────────────────── -->
+  <section id="hero" class="section" style="max-width:none; text-align:center;">
+    <div style="max-width:800px; margin:0 auto;">
+
+      <div class="hero-badge">Open Source &amp; Free to Use</div>
+
+      <h1 class="hero-title">
+        Analyze Any<br />
+        <span class="highlight">GitHub Profile</span><br />
+        Instantly
+      </h1>
+
+      <p class="hero-sub">
+        Enter a GitHub username to explore repository statistics,
+        language trends, follower insights, and developer analytics —
+        all in one place.
+      </p>
+
+      <!-- ── SEARCH (POST /search) ──────────────────────────── -->
+      <div id="search">
+        <form class="search-form" action="/search" method="post">
+          <div class="search-wrapper">
+            <input
+              class="search-input"
+              type="text"
+              name="username"
+              placeholder="Enter GitHub Username..."
+              autocomplete="off"
+              required
+            />
+            <svg
+              class="search-icon"
+              width="16" height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+          <button class="search-btn" type="submit">Analyze Profile</button>
+        </form>
+      </div>
+
+      <!-- Stats Strip -->
+      <div class="stats-strip">
+        <div class="stat-item">
+          <div class="stat-num">50K+</div>
+          <div class="stat-label">Profiles Analyzed</div>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <div class="stat-num">1.2M</div>
+          <div class="stat-label">Repos Scanned</div>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <div class="stat-num">200+</div>
+          <div class="stat-label">Languages Tracked</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── FEATURES ────────────────────────────────────────────── -->
+  <section id="features">
+    <div class="section">
+
+      <div class="features-header">
+        <div>
+          <p class="section-label">// What we offer</p>
+          <h2 class="section-title">
+            Everything you need to<br />
+            <span>understand a developer</span>
+          </h2>
+        </div>
+        <p class="section-sub">
+          From raw commit counts to language heatmaps — our analytics engine
+          surfaces the insights that matter.
+        </p>
+      </div>
+
+      <div class="feature-cards">
+
+        <!-- Card 1 — Profile Insights -->
+        <div class="card">
+          <div class="card-icon icon-purple">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                 stroke="#a78bfa" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <h3 class="card-title">Profile Insights</h3>
+          <p class="card-desc">
+            View follower and following counts, public repositories, account age,
+            bio, location, and social presence — all on a single glanceable dashboard.
+          </p>
+          <span class="card-tag tag-purple">Identity</span>
+        </div>
+
+        <!-- Card 2 — Repository Analytics -->
+        <div class="card">
+          <div class="card-icon icon-cyan">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                 stroke="#22d3ee" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+          </div>
+          <h3 class="card-title">Repository Analytics</h3>
+          <p class="card-desc">
+            Dive deep into star counts, forks, open issues, and commit frequency
+            across all public repositories to measure project popularity and momentum.
+          </p>
+          <span class="card-tag tag-cyan">Performance</span>
+        </div>
+
+        <!-- Card 3 — Language Statistics -->
+        <div class="card">
+          <div class="card-icon icon-green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                 stroke="#34d399" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"/>
+              <polyline points="8 6 2 12 8 18"/>
+            </svg>
+          </div>
+          <h3 class="card-title">Language Statistics</h3>
+          <p class="card-desc">
+            Visualize the distribution of programming languages across all repos,
+            revealing the developer's primary tech stack and coding breadth.
+          </p>
+          <span class="card-tag tag-green">Analytics</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA BAND ─────────────────────────────────────────────── -->
+  <div id="about" class="cta-band">
+    <h2>Ready to explore a profile?</h2>
+    <p>No sign-up required. Just type a username and hit analyze.</p>
+    <form class="cta-mini-form" action="/search" method="POST">
+      <input
+        class="cta-input"
+        type="text"
+        name="username"
+        placeholder="Enter GitHub Username..."
+        autocomplete="off"
+        required
+      />
+      <button class="cta-btn" type="submit">Get Started &rarr;</button>
+    </form>
+  </div>
+
+  <!-- ── FOOTER ───────────────────────────────────────────────── -->
+  <footer>
+    <div>
+      <div class="footer-brand">GitHub Profile Analyzer</div>
+      <div class="footer-desc">
+        Open-source developer insights tool. Built with Node.js, Express &amp; the GitHub API.
+      </div>
+    </div>
+    <div class="footer-right">
+      <!-- EJS: dynamic copyright year -->
+      <span class="footer-copy">&copy; <%= new Date().getFullYear() %> GitHub Profile Analyzer</span>
+      <a class="gh-link" href="https://github.com" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577
+            0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7
+            3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236
+            1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332
+            -5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0
+            1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405
+            2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91
+            1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015
+            2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12
+            c0-6.63-5.37-12-12-12"/>
+        </svg>
+        View on GitHub
+      </a>
+    </div>
+  </footer>
+
+  <!-- External JavaScript -->
+  <script src="/js/main.js"></script>
+</body>
+</html>

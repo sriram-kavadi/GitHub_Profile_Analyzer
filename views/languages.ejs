@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    <%= (typeof user !== 'undefined' && user) ? user.login + ' — Languages' : 'Languages' %> · GitHub Analyzer
+  </title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Languages Stylesheet -->
+  <link rel="stylesheet" href="/css/languages.css" />
+</head>
+<body>
+
+  <!-- ── Background Layers ─────────────────────────────────────── -->
+  <div class="grid-bg"></div>
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <%
+    /* ── Safe defaults for every expected variable ──────────────── */
+    const _langs      = (typeof languages       !== 'undefined' && languages)       ? languages       : {};
+    const _topLang    = (typeof mostUsedLanguage !== 'undefined' && mostUsedLanguage)? mostUsedLanguage : null;
+    const _totalRepos = (typeof totalRepos       !== 'undefined')                    ? totalRepos       : 0;
+    const _user       = (typeof user             !== 'undefined' && user)            ? user             : null;
+
+    /* Derive helpers */
+    const _langEntries = Object.entries(_langs).sort((a, b) => b[1] - a[1]);
+    const _totalCount  = _langEntries.reduce((s, [,v]) => s + v, 0);
+    const _hasData     = _langEntries.length > 0;
+
+    /* Top lang stats */
+    const _topCount    = _topLang && _langs[_topLang] ? _langs[_topLang] : (_langEntries[0] ? _langEntries[0][1] : 0);
+    const _topPct      = _totalCount > 0 ? ((_topCount / _totalCount) * 100).toFixed(1) : '0';
+    const _resolvedTop = _topLang || (_langEntries[0] ? _langEntries[0][0] : null);
+  %>
+
+  <!-- ════════════════════════════════════════════════════════════
+       NAVBAR
+  ════════════════════════════════════════════════════════════ -->
+  <nav>
+    <a href="/" class="nav-brand">
+      <div class="dot"></div>
+      GitHub Analyzer
+    </a>
+    <ul class="nav-tabs">
+      <li>
+        <a href="/profile/<%= _user ? _user.login : '' %>" data-tab="profile">Profile</a>
+      </li>
+      <li>
+        <a href="/repos/<%= _user ? _user.login : '' %>" data-tab="repos">Repositories</a>
+      </li>
+      <li>
+        <a href="/analytics/<%= _user ? _user.login : '' %>" data-tab="analytics">Analytics</a>
+      </li>
+      <li>
+        <a href="/lang/<%= user ? user.login : '' %>" class="active">Languages</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- ════════════════════════════════════════════════════════════
+       MAIN PAGE
+  ════════════════════════════════════════════════════════════ -->
+  <main class="page">
+
+    <!-- ── PAGE HEADER ──────────────────────────────────────────── -->
+    <header class="page-header">
+      <div class="header-eyebrow">
+        <% if (_user) { %>@<%= _user.login %> · <% } %>Languages
+      </div>
+      <h1>
+        Programming
+        <span>Languages</span>
+        Breakdown
+      </h1>
+      <p>
+        Discover the technologies and programming languages used across
+        this developer's public repositories.
+      </p>
+    </header>
+
+    <% if (!_hasData) { %>
+
+      <!-- ── EMPTY STATE ──────────────────────────────────────── -->
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none"
+               stroke="#8b5cf6" stroke-width="1.6"
+               stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+        </div>
+        <h3>No language data available</h3>
+        <p>
+          This user has no public repositories with detectable programming
+          languages. Try a different username.
+        </p>
+      </div>
+
+    <% } else { %>
+
+    <!-- ════════════════════════════════════════════════════════════
+         TOP LANGUAGE HIGHLIGHT
+    ════════════════════════════════════════════════════════════ -->
+    <% if (_resolvedTop) { %>
+    <section class="section-wrap">
+      <div class="section-head">
+        <h2>Primary Language</h2>
+        <div class="badge">⭐ Top Pick</div>
+        <div class="section-line"></div>
+      </div>
+
+      <!-- hidden input carries lang name for JS colour lookup -->
+      <input type="hidden" id="top-lang-id" value="<%= _resolvedTop %>" />
+
+      <div class="top-lang-card">
+        <div class="top-lang-left">
+          <div class="top-lang-eyebrow">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="#fbbf24">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            Most Used Language
+          </div>
+          <div class="top-lang-name">
+            <span class="lang-color-text"><%= _resolvedTop %></span>
+          </div>
+          <p class="top-lang-sub">
+            Appears in <strong style="color:#e4e4e7;"><%= _topCount %></strong>
+            out of <%= _totalCount %> repositories — <%= _topPct %>% dominance in this developer's stack.
+          </p>
+        </div>
+        <div class="top-lang-right">
+          <div class="top-lang-stats">
+            <div class="top-stat">
+              <div class="top-stat-num"><%= _topCount %></div>
+              <div class="top-stat-label">Repos</div>
+            </div>
+            <div class="top-stat">
+              <div class="top-stat-num"><%= _topPct %>%</div>
+              <div class="top-stat-label">Usage</div>
+            </div>
+            <div class="top-stat">
+              <div class="top-stat-num"><%= _langEntries.length %></div>
+              <div class="top-stat-label">Languages</div>
+            </div>
+            <div class="top-stat">
+              <div class="top-stat-num"><%= _totalRepos || _totalCount %></div>
+              <div class="top-stat-label">Total Repos</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <% } %>
+
+    <!-- ════════════════════════════════════════════════════════════
+         CHARTS
+    ════════════════════════════════════════════════════════════ -->
+    <section class="section-wrap">
+      <div class="section-head">
+        <h2>Visual Distribution</h2>
+        <div class="badge">Charts</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="chart-layout">
+
+        <!-- ── Donut Chart ─────────────────────────────────────── -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Language Breakdown</div>
+              <div class="chart-subtitle">Share by repository count</div>
+            </div>
+            <span class="chart-pill">Donut</span>
+          </div>
+          <div class="donut-wrap">
+            <canvas
+              id="chart-donut"
+              height="280"
+              data-langs='<%- JSON.stringify(_langs) %>'
+            ></canvas>
+            <div class="donut-center">
+              <div class="donut-center-num"><%= _langEntries.length %></div>
+              <div class="donut-center-label">Languages</div>
+            </div>
+          </div>
+          <div class="donut-legend" id="donut-legend">
+            <!-- populated by languages.js -->
+          </div>
+        </div>
+
+        <!-- ── Horizontal Bar List ─────────────────────────────── -->
+        <div class="chart-card hbar-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Usage Comparison</div>
+              <div class="chart-subtitle">Repos per language, top <%= Math.min(_langEntries.length, 12) %></div>
+            </div>
+            <span class="chart-pill">Bar Rank</span>
+          </div>
+          <div class="hbar-list">
+            <% _langEntries.slice(0, 12).forEach(function([lang, count]) {
+                 const pct = _totalCount > 0 ? ((count / _totalCount) * 100).toFixed(1) : 0;
+            %>
+            <div class="hbar-row">
+              <div class="hbar-top">
+                <span class="hbar-name">
+                  <span class="hbar-dot" data-lang="<%= lang %>"></span>
+                  <%= lang %>
+                </span>
+                <span class="hbar-pct">
+                  <%= count %> repo<%= count !== 1 ? 's' : '' %>
+                  &nbsp;·&nbsp;<%= pct %>%
+                </span>
+              </div>
+              <div class="hbar-track">
+                <div
+                  class="hbar-fill"
+                  data-fill-pct="<%= pct %>"
+                  data-lang-fill="<%= lang %>"
+                  style="width:0%"
+                ></div>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- ── Polar Area Chart (full width) ──────────────────── -->
+        <div class="chart-card" style="grid-column: 1 / -1;">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Polar Area View</div>
+              <div class="chart-subtitle">Language spread across all <%= _totalCount %> repositories</div>
+            </div>
+            <span class="chart-pill">Polar</span>
+          </div>
+          <div style="max-width:520px; margin:0 auto;">
+            <canvas
+              id="chart-polar"
+              height="320"
+              data-langs='<%- JSON.stringify(_langs) %>'
+            ></canvas>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════
+         LANGUAGE CARDS GRID
+    ════════════════════════════════════════════════════════════ -->
+    <section class="section-wrap">
+      <div class="section-head">
+        <h2>All Languages</h2>
+        <div class="badge"><%= _langEntries.length %> detected</div>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="lang-grid">
+        <% _langEntries.forEach(function([lang, count], idx) {
+             const pct    = _totalCount > 0 ? ((count / _totalCount) * 100).toFixed(1) : 0;
+             const rank   = idx + 1;
+             const rankCls = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
+        %>
+        <div
+          class="lang-card"
+          data-accent="<%= lang %>"
+          style="--lc-accent: transparent"
+        >
+          <!-- rank badge -->
+          <div class="lc-rank <%= rankCls %>">#<%= rank %></div>
+
+          <!-- dot + eyebrow -->
+          <div class="lc-dot-wrap">
+            <span class="lc-dot" data-lang="<%= lang %>"></span>
+            <span class="lc-lang-label">Language</span>
+          </div>
+
+          <!-- name -->
+          <div class="lc-name"><%= lang %></div>
+
+          <!-- progress bar -->
+          <div class="lc-bar-track">
+            <div
+              class="lc-bar-fill"
+              data-fill-pct="<%= pct %>"
+              data-lang-fill="<%= lang %>"
+              style="width:0%"
+            ></div>
+          </div>
+
+          <!-- stats row -->
+          <div class="lc-stats">
+            <div>
+              <div class="lc-count"><%= count %></div>
+              <div class="lc-count-sub">Repo<%= count !== 1 ? 's' : '' %></div>
+            </div>
+            <div style="text-align:right;">
+              <div class="lc-pct" style="color: var(--lc-accent-color, #a78bfa)"><%= pct %>%</div>
+              <div class="lc-pct-sub">of stack</div>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </section>
+
+    <% } /* end hasData */ %>
+
+    <!-- ── FOOTER ───────────────────────────────────────────────── -->
+    <footer class="page-footer">
+      <div>
+        <div class="footer-brand">GitHub Analyzer</div>
+        <div class="footer-copy">
+          © <%= new Date().getFullYear() %> GitHub Profile Analyzer
+        </div>
+      </div>
+      <a class="back-btn" href="/">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to Home
+      </a>
+    </footer>
+
+  </main>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <!-- Languages JS -->
+  <script src="/js/languages.js"></script>
+
+  <!-- Inline: apply accent CSS var per card after JS colour map is available -->
+  <script>
+    document.querySelectorAll('.lang-card[data-accent]').forEach(card => {
+      const lang  = card.dataset.accent;
+      const color = (typeof lc === 'function') ? lc(lang) : '#8b5cf6';
+      card.style.setProperty('--lc-accent', color + '66');
+      card.style.setProperty('--lc-accent-full', color);
+      const pctEl = card.querySelector('.lc-pct');
+      if (pctEl) pctEl.style.color = color;
+    });
+  </script>
+
+</body>
+</html>

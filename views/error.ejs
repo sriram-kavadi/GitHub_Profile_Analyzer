@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Error — GitHub Profile Analyzer</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Error Page Stylesheet -->
+  <link rel="stylesheet" href="/css/error.css" />
+</head>
+<body>
+
+  <!-- ── Background Layers ─────────────────────────────────────── -->
+  <div class="grid-bg"></div>
+  <div class="scanlines"></div>
+  <div class="orb orb-red"></div>
+  <div class="orb orb-purple"></div>
+  <div class="orb orb-pink"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <%
+    /* ── Safe defaults ──────────────────────────────────────────── */
+    const _msg      = (typeof errorMessage  !== 'undefined' && errorMessage)
+                        ? errorMessage
+                        : 'The GitHub username you entered does not exist or cannot be accessed.';
+    const _code     = (typeof errorCode     !== 'undefined' && errorCode)     ? errorCode     : 404;
+    const _title    = (typeof errorTitle    !== 'undefined' && errorTitle)    ? errorTitle    : 'Profile Not Found';
+    const _username = (typeof searchedUser  !== 'undefined' && searchedUser)  ? searchedUser  : null;
+  %>
+
+  <!-- ════════════════════════════════════════════════════════════
+       NAVBAR
+  ════════════════════════════════════════════════════════════ -->
+  <nav>
+    <a href="/" class="nav-brand">
+      <div class="dot"></div>
+      GitHub Analyzer
+    </a>
+    <div class="nav-status">
+      ERROR <%= _code %>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════════════════════════════ -->
+  <main class="page">
+
+    <!-- ── GLITCH 404 DISPLAY ───────────────────────────────────── -->
+    <div class="glitch-wrap">
+      <div
+        class="glitch-text error-404"
+        data-text="<%= _code %>"
+      ><%= _code %></div>
+      <div class="glitch-scan"></div>
+      <p class="glitch-sub">// system.error &nbsp;·&nbsp; request.failed</p>
+    </div>
+
+    <!-- ── ERROR CARD ───────────────────────────────────────────── -->
+    <div class="error-card">
+
+      <!-- Icon -->
+      <div class="card-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+             stroke="#f87171" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="15" y1="9" x2="9" y2="15"/>
+          <line x1="9"  y1="9" x2="15" y2="15"/>
+        </svg>
+      </div>
+
+      <!-- Title -->
+      <h1 class="card-title"><%= _title %></h1>
+
+      <!-- Description -->
+      <p class="card-desc">
+        <% if (_username) { %>
+          The GitHub profile <strong style="color:#e4e4e7">"@<%= _username %>"</strong>
+          could not be found or is unavailable.
+        <% } else { %>
+          We couldn't process your request. The resource may not exist
+          or the API is currently unavailable.
+        <% } %>
+      </p>
+
+      <!-- Dynamic error message from Express -->
+      <div class="card-error-msg">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8"  x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <%= _msg %>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="card-actions">
+        <a class="btn btn-home" href="/">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          Go Back Home
+        </a>
+        <a class="btn btn-search" href="/">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          Search Another Username
+        </a>
+      </div>
+
+      <!-- Fun terminal quip (rotated by JS) -->
+      <p class="terminal-quip">
+        <span class="quip-text" style="transition:opacity 0.3s">
+          even the best developers encounter bugs.
+        </span>
+        <span class="blink">▋</span>
+      </p>
+
+    </div>
+    <!-- /.error-card -->
+
+  </main>
+
+  <!-- ════════════════════════════════════════════════════════════
+       FLOATING TERMINAL DECORATION (bottom-right)
+  ════════════════════════════════════════════════════════════ -->
+  <div class="terminal-deco">
+    <div class="terminal-bar">
+      <span class="t-dot red"></span>
+      <span class="t-dot yellow"></span>
+      <span class="t-dot green"></span>
+      <span class="terminal-title">bash — 80×24</span>
+    </div>
+    <div class="terminal-body" id="terminal-body">
+      <!-- Lines typed by error.js -->
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════════════════════ -->
+  <footer class="page-footer">
+    <div>
+      <div class="footer-brand">GitHub Analyzer</div>
+      <div class="footer-copy">
+        © <%= new Date().getFullYear() %> GitHub Profile Analyzer
+      </div>
+    </div>
+    <div class="footer-status">
+      HTTP <%= _code %> &nbsp;·&nbsp; Request Failed
+    </div>
+  </footer>
+
+  <!-- Error JS -->
+  <script src="/js/error.js"></script>
+
+</body>
+</html>
